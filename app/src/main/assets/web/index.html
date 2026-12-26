@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DigiCloset</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#16233d;--soft:#54617a;--line:#d5dbe5;--chip:#eef1f5;--denim:#274b7a;--link:#274b7a;--red:#a81f2e;--warn:#fbe9ea;--warnink:#7d1420;--stitch:#e3ae64}
+@media(prefers-color-scheme:dark){:root{--bg:#121a2a;--ink:#edf1f8;--soft:#a9b5cb;--line:#33415c;--chip:#22304a;--denim:#2f5688;--link:#b3cdf2;--red:#ff8b95;--warn:#46202a;--warnink:#ffd3d7}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Karla,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{margin:0;font-family:Rokkitt,Rockwell,serif;line-height:1.1;text-wrap:balance}
+h1{font-size:40px}h2{font-size:30px}h3{font-size:24px}p{margin:0}
+button,input{font:inherit;color:inherit}::placeholder{color:var(--soft);opacity:1}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* header */
+header{background:var(--denim);color:#fff;padding:20px 20px 16px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline}
+header :focus-visible{outline-color:var(--stitch)}
+.find{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--bg);color:var(--soft);border-radius:6px;padding:0 14px}
+.find input{flex:1;height:48px;border:0;background:none;color:var(--ink);outline-offset:0}
+.find:focus-within{outline:3px solid var(--stitch);outline-offset:2px}.find input:focus-visible{outline:0}
+.stitch{background:var(--denim);height:12px;position:relative}.stitch:before{content:"";position:absolute;inset:0 0 5px;border-block:2px dashed var(--stitch)}
+nav{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line)}
+nav a{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft);font-size:15px;font-weight:500;text-decoration:none}
+nav a[aria-current]{color:var(--link);font-weight:700}
+/* buttons */
+.main,.line{min-height:48px;padding:0 20px;border-radius:6px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.main{background:var(--denim);color:#fff}.line{border:2px solid var(--link);color:var(--link)}.line.r{border-color:var(--red);color:var(--red)}
+.main:disabled{opacity:.6}
+.txt{min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:6px;background:var(--chip);font-weight:600}.chips span{font-weight:400;color:var(--soft)}
+.chips [aria-pressed=true]{background:var(--denim);color:#fff}.chips [aria-pressed=true] span{color:#dbe5f3}
+i{display:block;flex:none;border-radius:50%;box-shadow:0 0 0 1px #8899}
+/* closet */
+#cats{display:flex;gap:22px;overflow-x:auto;padding:4px 20px 0;border-bottom:1px solid var(--line);scrollbar-width:none;position:sticky;top:0;z-index:3;background:var(--bg)}
+#cats button{flex:none;min-height:48px;padding-top:3px;border-bottom:3px solid transparent;font-weight:600;color:var(--soft)}
+#cats [aria-pressed=true]{border-color:var(--red);color:var(--ink)}#cats button:focus-visible{outline-offset:-3px}
+#bar{display:flex;align-items:center;gap:14px;padding:12px 20px;min-height:72px}#shown{flex:1;color:var(--soft)}#reset{color:var(--red);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:24px 14px;align-items:start}
+#grid{padding:4px 20px 28px}
+.pic{display:block;width:100%;background:#e4e5e6}.pic img,.sq{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e4e5e6}
+.bn{min-height:44px;padding:10px 0 4px;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere;text-align:start;display:block}
+.bn:hover{color:var(--red)}.ab{color:var(--red)}
+.nm{display:block;width:100%;text-align:start;font-size:15px;line-height:1.3}.dots{display:flex;gap:6px;padding:8px 1px 1px}.dots i{width:14px;height:14px}
+#none{padding:0 20px 40px}
+#panel{display:flex;flex-direction:column;gap:24px}#panel h3{padding-bottom:12px}
+#cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px 4px}
+#cols button{min-height:60px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;line-height:1.2;font-weight:500}
+#cols i{width:30px;height:30px;outline:3px solid transparent;outline-offset:3px}#cols [aria-pressed=true]{font-weight:700}#cols [aria-pressed=true] i{outline-color:var(--link)}
+#side{display:none}
+/* item */
+#item{position:relative}#back{position:absolute;z-index:2;left:16px;top:16px;width:48px;height:48px;border-radius:50%;background:var(--denim);color:#fff;display:flex;align-items:center;justify-content:center}#back span{display:none}
+#facts{padding:14px 20px 8px;display:flex;flex-direction:column;gap:14px}
+#who{display:flex;justify-content:space-between;align-items:center;gap:14px}#who .bn{padding:0;font-size:17px}#who button[hidden]+button{color:var(--red);font-weight:700}
+.warn{background:var(--warn);color:var(--warnink);border-radius:6px;padding:12px 14px}
+dl{margin:0}dl div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}dt{flex:0 0 108px;color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+#th{display:flex;gap:8px;padding:10px 20px 0}#th button{width:64px;height:64px;border:3px solid transparent}#th [aria-pressed=true]{border-color:var(--link)}#th img{width:100%;height:100%;object-fit:cover;display:block}
+#moreh{padding:22px 20px 12px}#more{display:flex;gap:12px;overflow-x:auto;padding:3px 20px 28px;scrollbar-width:none}#more button{flex:0 0 132px;text-align:start;font-size:15px;line-height:1.3}#more img{margin-bottom:8px}
+/* to fix */
+#fix{padding:0 20px 28px;max-width:860px;margin:auto}#fix h2{padding:24px 0 4px}#fix h3{padding:24px 0 2px}#fix p{color:var(--soft);max-width:60ch}#fix h3+p{padding-bottom:12px}
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line);text-align:start;line-height:1.3}.row img{width:64px;height:64px;flex:none;object-fit:cover;background:#e4e5e6}.row b,.row small{display:block}.row small{font-size:15px;color:var(--soft)}.row>span{flex:1}.row svg{flex:none;color:var(--soft)}
+/* sheets */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;max-height:92dvh;margin:auto auto 0;border-radius:12px 12px 0 0}
+dialog::backdrop{background:#0b1220a8}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 8px;position:sticky;top:0;background:var(--bg);z-index:1}
+#slot{padding:4px 20px 20px}.end{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:12px 20px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}.end button{padding:0 8px;min-height:52px}
+#bf{padding:20px;display:flex;flex-direction:column;gap:14px}#bf label{font-weight:700}#bi{display:block;width:100%;height:52px;margin-top:6px;border:2px solid var(--link);border-radius:6px;padding:0 14px;background:var(--bg);font-weight:400}
+#bf .end{padding:6px 0 0;border:0;position:static}#sug{max-height:216px;overflow-y:auto;padding:3px}#bw{color:var(--soft)}
+@media(min-width:900px){
+body{padding-bottom:0}
+header{padding:20px max(24px,3.4vw);grid-template-columns:auto minmax(0,560px) 1fr auto;gap:32px;align-items:center}h1{font-size:42px}
+.find{grid-column:2;grid-row:1}#count{grid-column:3;grid-row:1;text-align:end}
+nav{position:static;display:flex;gap:8px;background:none;border:0;grid-column:4;grid-row:1}nav a,nav a[aria-current]{flex-direction:row;min-height:44px;padding:0 14px;color:#fff;border-radius:6px;font-size:16px;font-weight:600}nav a[aria-current]{background:#ffffff2e}nav svg{width:22px}
+#closet{display:grid;grid-template-columns:252px minmax(0,1fr);gap:0 48px;padding:24px max(24px,3.4vw) 56px;align-items:start}
+#side{display:block;grid-row:1/9}
+#side:before{content:"Category";font:700 24px/1.1 Rokkitt,Rockwell,serif}
+#cats{flex-direction:column;gap:0;border:0;padding:8px 0 26px;position:static;overflow:visible}
+#cats button{border:0;border-radius:6px;min-height:44px;padding:0 12px;margin:0 -12px;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}#cats [aria-pressed=true]{background:var(--chip)}
+#openf{display:none}#bar{padding:0 0 12px;min-height:56px}#shown{flex:none;font-size:18px;font-weight:600;color:var(--ink)}#reset{border:2px solid;border-radius:6px;padding:0 16px;text-decoration:none}
+#grid{padding:0;gap:32px 20px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#none{padding:0}
+#item{max-width:1240px;margin:auto;padding:16px max(24px,3.4vw) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+#back{position:static;grid-column:1/-1;width:auto;justify-self:start;border-radius:6px;background:none;color:var(--link);font-weight:700;gap:4px}#back span{display:inline}
+#facts{padding:0}#facts h2{font-size:42px}#facts .line{align-self:start}#who{justify-content:start;gap:24px}#th{padding:10px 0 0}
+#moreh,#more{grid-column:1/-1;padding-inline:0}#moreh{padding-top:40px}#more{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;overflow:visible}
+dialog{margin:auto;border-radius:12px}
+}
+</style></head><body>
+<header><h1>My closet</h1><span id="count" role="status">Loading…</span>
+<label class="find"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input id="q" type="search" placeholder="Search, such as navy polo" aria-label="Search your closet"></label>
+<nav aria-label="Main"><a href="#closet" id="n1"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V7a2 2 0 1 1 2-2M12 8 3 16v2h18v-2z"/></svg>Closet</a><a href="#add" id="n3"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>Add</a><a href="#to-fix" id="n2"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18v-3c0-4-3-7-7-7H8M3 18c0-5 3-7 7-7h4"/></svg>To fix</a></nav></header>
+<div class="stitch"></div>
+<main>
+<section id="closet" aria-label="Closet">
+<div id="side"></div>
+<div id="cats" role="group" aria-label="Category"></div>
+<div id="bar"><span id="shown" role="status"></span><button id="reset" class="txt" hidden>Reset filters</button><button id="openf" class="line"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fl">Filters</span></button></div>
+<p id="none" hidden>Nothing in your closet matches. Reset the filters to see everything.</p>
+<div id="grid" class="grid"></div>
+</section>
+<section id="item" aria-labelledby="dn" hidden>
+<button id="back" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+<div><img id="di" class="sq" alt=""><div id="th"></div></div>
+<div id="facts"><div id="who"><button id="br" class="bn"></button><button id="eb" class="txt"></button></div><h2 id="dn" tabindex="-1"></h2><p id="flag" class="warn"></p><button id="retake" class="line"></button><dl id="dl"></dl><a id="shop" class="line" target="_blank" rel="noopener"></a><button id="undo" class="txt">Go back to the earlier photo</button><button id="editme" class="line">Edit details</button><button id="del" class="line r">Delete this item</button></div>
+<h3 id="moreh"></h3><div id="more"></div>
+</section>
+<section id="fix" aria-label="To fix" hidden></section>
+<section id="add" aria-labelledby="ah" hidden>
+<div class="top2"><h2 id="ah" tabindex="-1">Add an item</h2><button id="ac" class="txt">Cancel</button></div><p id="aw"></p>
+<div id="frame"><svg aria-hidden="true" viewBox="0 0 390 390" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 56V20h36M334 20h36v36M370 334v36h-36M56 370H20v-36"/><path stroke-width="3" stroke-dasharray="9 8" d="M150 95 80 130l20 78 40-12v112h110V196l40 12 20-78-70-35c-14 30-76 30-90 0z"/></svg></div>
+<ul><li>Pressed and laid flat, sleeves out</li><li>The whole item inside the corners</li><li>Shoes wiped clean, one shoe from the side</li></ul>
+<p id="am" role="alert" hidden></p>
+<div class="two"><button id="gal" class="line">From gallery</button><button id="cam" class="main">Take the photo</button></div>
+<input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden>
+</section>
+<section id="check" aria-labelledby="kh" hidden>
+<img id="ki" alt="The photo you took"><div id="kb"><h2 id="kh" tabindex="-1">Is it ready for the closet?</h2>
+<div id="kq"></div><p id="kw" class="warn" hidden></p><p id="km" role="alert" hidden></p>
+<div class="two"><button id="again" class="line">Take it again</button><button id="keep" class="main"></button></div></div>
+</section>
+</main>
+<dialog id="fd" aria-label="Filters"><div class="top"><h2>Filters</h2><button id="cf" class="txt">Close</button></div>
+<div id="slot"><div id="panel"><div><h3>Brand</h3><div id="brands" class="chips" role="group" aria-label="Brand"></div></div><div><h3>Color</h3><div id="cols" role="group" aria-label="Color"></div></div></div></div>
+<div class="end"><button id="rf" class="line r">Reset filters</button><button id="sf" class="main"></button></div></dialog>
+<dialog id="bd" aria-labelledby="bh"><form id="bf"><h2 id="bh">Which brand is it?</h2><p id="bw"></p><label for="bi">Brand<input id="bi" maxlength="40" autocomplete="off" placeholder="Type a brand, such as Lacoste"></label><div id="sug" class="chips" role="group" aria-label="Brands already in your closet"></div><p id="bm" role="status"></p><div class="end"><button type="button" id="bx" class="line">Cancel</button><button id="bs" class="main">Save brand</button></div></form></dialog>
+<dialog id="ad" aria-labelledby="dh"><form id="af"><h2 id="dh"></h2>
+<label>Name<input id="fn" maxlength="80" required autocomplete="off" placeholder="Such as Navy linen shirt"></label>
+<label>Category<select id="ft" required></select></label>
+<label>Brand<input id="fb" maxlength="40" autocomplete="off" list="fbl" placeholder="Leave empty if you're not sure"></label><datalist id="fbl"></datalist>
+<div><b>Color</b><div id="fk" class="chips" role="group" aria-label="Color"></div></div>
+<label>Size<input id="fs" maxlength="40" autocomplete="off" placeholder="Such as XL or US 9.5"></label>
+<label>Shop link<input id="fu" type="url" autocomplete="off" placeholder="https://"></label>
+<label>Notes<input id="fo" maxlength="300" autocomplete="off"></label>
+<p id="fm" role="alert" hidden></p>
+<div class="end"><button type="button" id="fx" class="line">Cancel</button><button id="fz" class="main">Save item</button></div></form></dialog>
+<script src="store.js"></script>
+<script>{
+// items.json, one record per line: id,name,category,colors:[{name,hex}],pattern,material,brand,size,season,notes,photo,added,
+// more:[extra photos], fix:"what is wrong with the photo" (lists the item under To fix). A photo ending -needed.svg means no photo yet.
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const order=['Shoes','Polo shirts','T-shirts','Tops','Shirts','Knitwear','Outerwear','Jeans','Trousers','Shorts','Suits','Dresses','Skirts','Sportswear','Underwear','Accessories'],rank=c=>(order.indexOf(c)+99)%99;
+const NB='No brand',bo=i=>i.brand||NB,uniq=a=>[...new Set(a)],n=k=>k+(k===1?' item':' items'),needs=i=>/-needed\.svg$/.test(i.photo||''),flip=(s,v)=>s.has(v)?s.delete(v):s.add(v),wide=matchMedia('(min-width:900px)');
+const nice=s=>esc(s).replace(/T-shirt/g,'T-&#8288;shirt');
+let all=[],cat='',base=[],mine=new Map(),cur=null,steps=0,view='',top0=0;const brs=new Set(),cls=new Set();
+const pic=i=>`<img loading="lazy" src="${esc(i.photo)}" alt="">`;
+const by=(f)=>{const m=new Map();for(const x of all.flatMap(f))m.set(x,(m.get(x)||0)+1);return m};
+function filters(){
+ const cn=by(i=>[i.category]);
+ $('cats').innerHTML=[['',all.length],...[...cn].sort((a,b)=>rank(a[0])-rank(b[0]))].map(([c,k])=>`<button data-c="${esc(c)}" aria-pressed="${cat===c}"><span>${esc(c||'All')}</span> <span>${k}</span></button>`).join('');
+ $('brands').innerHTML=[...by(i=>[bo(i)])].sort((a,b)=>(a[0]===NB)-(b[0]===NB)||b[1]-a[1]||a[0].localeCompare(b[0])).map(([b,k])=>`<button data-b="${esc(b)}" aria-pressed="${brs.has(b)}">${esc(b)} <span>${k}</span></button>`).join('');
+ const hex=new Map();for(const c of all.flatMap(i=>i.colors||[]))if(!hex.has(c.name))hex.set(c.name,c.hex);
+ $('cols').innerHTML=[...by(i=>(i.colors||[]).map(c=>c.name))].sort((a,b)=>b[1]-a[1]).map(([c])=>`<button data-k="${esc(c)}" aria-pressed="${cls.has(c)}"><i style="background:${esc(hex.get(c))}"></i>${esc(c)}</button>`).join('');
+}
+function draw(){
+ // Redrawing replaces the buttons, so put the keyboard focus back on the same one.
+ const f=document.activeElement,g=f?.parentElement?.id,k=f?.dataset&&Object.values(f.dataset)[0],left=$('cats').scrollLeft;
+ filters();$('cats').scrollLeft=left;
+ if(g==='cats'||g==='brands'||g==='cols')[...$(g).children].find(b=>Object.values(b.dataset)[0]===k)?.focus({preventScroll:true});
+ const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),nf=brs.size+cls.size;
+ const hit=all.filter(i=>(!cat||i.category===cat)&&(!brs.size||brs.has(bo(i)))&&(!cls.size||(i.colors||[]).some(c=>cls.has(c.name)))&&w.every(x=>[i.name,i.category,i.pattern,i.material,i.brand,i.model,i.code,i.colorway,i.size,i.season,i.notes,...(i.colors||[]).map(c=>c.name)].join(' ').toLowerCase().includes(x)));
+ $('none').hidden=!!hit.length;$('reset').hidden=!(cat||nf||w.length);$('fl').textContent=nf?'Filters, '+nf:'Filters';$('sf').textContent='Show '+n(hit.length);
+ $('shown').textContent=hit.length===all.length?'Newest first':`${hit.length} of ${n(all.length)}`;
+ $('grid').innerHTML=hit.map(i=>`<div><button class="pic" data-i="${esc(i.id)}" aria-label="${esc(i.name)}">${pic(i)}</button>${i.brand?`<button class="bn" data-b="${esc(i.brand)}" aria-label="Show all ${esc(i.brand)}">${esc(i.brand)}</button>`:`<button class="bn ab" data-e="${esc(i.id)}" aria-label="Add brand to ${esc(i.name)}">Add brand</button>`}<button class="nm" data-i="${esc(i.id)}">${nice(i.name)}<span class="dots">${(i.colors||[]).map(c=>`<i style="background:${esc(c.hex)}"></i>`).join('')}</span></button></div>`).join('');
+ drawFix();
+}
+function drawFix(){
+ const g=[['Press and retake','Iron these, lay them flat with the sleeves out, then open the item to take a new photo.',all.filter(i=>i.fix&&!needs(i)),i=>i.fix],['No photo yet','These came from your orders. Open each one to take its photo.',all.filter(needs),i=>i.brand],['No brand yet','Open the item to type in its brand.',all.filter(i=>!i.brand),i=>i.category]].filter(x=>x[2].length);
+ $('fix').innerHTML='<h2>To fix</h2>'+(g.length?'':'<p>Nothing to fix. Every item has a clean photo and a brand.</p>')+g.map(([t,p,l,why])=>`<h3>${t}</h3><p>${p}</p>${l.map(i=>`<button class="row" data-i="${esc(i.id)}">${pic(i)}<span><b>${nice(i.name)}</b><small>${esc(why(i))}</small></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}`).join('');
+}
+function drawItem(){
+ const i=cur,ps=[i.photo,...(i.more||[])];
+ $('di').src=i.photo;$('di').alt=i.name;$('dn').innerHTML=nice(i.name);showBrand();
+ $('th').hidden=ps.length<2;$('th').innerHTML=ps.map((p,j)=>`<button aria-pressed="${!j}" aria-label="Photo ${j+1}" data-p="${esc(p)}"><img src="${esc(p)}" alt=""></button>`).join('');
+ $('flag').hidden=!(i.fix||needs(i));$('flag').textContent=needs(i)?'No photo yet.':i.fix+'. Clean or press it, then take a new photo.';
+ $('retake').textContent=needs(i)?'Take its photo':'Retake the photo';$('undo').hidden=!(i.base&&i.edit?.photo);$('del').hidden=$('editme').hidden=!!i.base;
+ $('dl').innerHTML=[['Size',i.size],['Color',(i.colors||[]).map(c=>c.name).join(', ')],['Category',i.category],['Model',i.model],['Style code',i.code],['Colorway',i.colorway],['Pattern',i.pattern],['Material',i.material],['Season',i.season],['Notes',i.notes],['Bought',i.bought],['Released',i.released],['Retail price',i.retail],['Added',i.added]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('');
+ const ok=/^https:\/\//.test(i.link||'');$('shop').hidden=!ok;if(ok){$('shop').href=i.link;$('shop').textContent='See it on '+new URL(i.link).hostname.replace('www.','')}
+}
+function showBrand(){
+ $('br').textContent=cur.brand||'';$('br').hidden=!cur.brand;$('eb').textContent=cur.brand?'Edit brand':'Add brand';
+ const m=cur.brand?all.filter(i=>i.brand===cur.brand&&i!==cur&&!needs(i)).slice(0,12):[];
+ $('moreh').hidden=$('more').hidden=!m.length;$('moreh').textContent='More from '+cur.brand;
+ $('more').innerHTML=m.map(i=>`<button data-i="${esc(i.id)}"><img class="sq" loading="lazy" src="${esc(i.photo)}" alt="">${nice(i.name)}</button>`).join('');
+}
+// Views live in the address (#closet, #to-fix, #item-026), so the phone's Back button works.
+function route(){
+ const h=location.hash.slice(1),i=h.startsWith('item-')&&all.find(x=>'item-'+x.id===h),v=i?'item':h==='to-fix'?'fix':/^add(-|$)/.test(h)?'add':h==='check'&&shot?'check':'closet',was=view;
+ if(h==='check'&&!shot){location.replace('#closet');return}
+ if(v==='add'){target=all.find(x=>'add-'+x.id===h)||null;drawAdd()}else if(v!=='check')drop();
+ document.body.classList.toggle('full',v==='add'||v==='check');
+ if(was==='closet'&&v!=='closet')top0=scrollY;
+ view=v;cur=i||null;for(const x of['closet','item','fix','add','check'])$(x).hidden=x!==v;
+ $('n1').toggleAttribute('aria-current',v==='closet'||v==='item');$('n2').toggleAttribute('aria-current',v==='fix');
+ for(const d of['fd','bd','ad'])if($(d).open)$(d).close();
+ if(i)drawItem();if(!was)return;
+ scrollTo(0,v==='closet'?top0:0);const f={item:'dn',add:'ah',check:'kh'}[v];if(f)$(f).focus({preventScroll:true});
+}
+const go=h=>{if(location.hash!=='#'+h){steps++;location.hash=h}};
+addEventListener('hashchange',route);
+// The Android back button asks this first: close an open sheet before leaving a screen.
+window.appBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(view!=='closet'){back();return true}return false};
+const back=()=>{const h=location.hash;if(steps>0){steps--;history.back();setTimeout(()=>{if(location.hash===h)location.hash='closet'},400)}else location.hash='closet'};
+$('back').onclick=$('ac').onclick=back;$('n3').onclick=e=>{e.preventDefault();go('add')};
+const clear=()=>{cat='';brs.clear();cls.clear();$('q').value=''};
+const show=()=>{top0=0;go('closet');if(view==='closet')scrollTo(0,0)};
+const only=b=>{clear();brs.add(b);draw();show()};
+$('n1').onclick=$('n2').onclick=e=>{e.preventDefault();const h=e.currentTarget.hash.slice(1);if((view==='closet'?'closet':view==='fix'?'to-fix':'')===h)scrollTo(0,0);else go(h)};
+$('q').oninput=()=>{if(view!=='closet'){top0=0;go('closet')}draw()};
+$('reset').onclick=()=>{clear();draw();$('cats').scrollLeft=0;$('cats').firstChild.focus({preventScroll:true})};
+$('rf').onclick=()=>{clear();draw()};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;draw();const y=$('closet').offsetTop;if(!wide.matches&&scrollY>y)scrollTo(0,y)};
+$('brands').onclick=e=>{const b=e.target.closest('button');if(b){flip(brs,b.dataset.b);draw()}};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(b){flip(cls,b.dataset.k);draw()}};
+// One filter panel: beside the grid on a computer, in a sheet on a phone.
+const place=()=>{if($('fd').open)$('fd').close();if(wide.matches)$('side').append($('cats'),$('panel'));else{$('slot').append($('panel'));$('side').after($('cats'))}};
+wide.onchange=place;place();
+$('openf').onclick=()=>$('fd').showModal();$('cf').onclick=$('sf').onclick=()=>$('fd').close();
+for(const d of['fd','bd','ad'])$(d).onclick=e=>{if(e.target===$(d))$(d).close()};
+document.querySelector('main').onclick=e=>{const b=e.target.closest('[data-i],[data-e],#grid [data-b]');if(!b)return;if(b.dataset.i)go('item-'+b.dataset.i);else if(b.dataset.e)edit(all.find(x=>String(x.id)===b.dataset.e));else only(b.dataset.b)};
+$('br').onclick=()=>only(cur.brand);
+$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('di').src=b.dataset.p;for(const x of $('th').children)x.setAttribute('aria-pressed',x===b)};
+let ed=null;
+const say=t=>{$('bm').textContent=t;$('bm').hidden=!t};
+const names=()=>uniq(all.map(i=>i.brand).filter(Boolean)).sort((a,b)=>a.localeCompare(b));
+const suggest=()=>{const t=$('bi').value.trim().toLowerCase(),l=names().filter(b=>b.toLowerCase().includes(t));$('sug').innerHTML=(l.length?l:[]).map(b=>`<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('')};
+const edit=i=>{ed=i;$('bi').value=i.brand||'';$('bw').textContent=i.name;say('');$('sug').innerHTML=names().map(b=>`<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('');$('bd').showModal();$('bi').focus()};
+// Everything changed on the phone lives in its own store (store.js) and is laid over the built-in items.json.
+const urls=new Map(),url=(id,blob)=>{const o=urls.get(id);if(o?.blob===blob)return o.u;if(o)URL.revokeObjectURL(o.u);const u=URL.createObjectURL(blob);urls.set(id,{blob,u});return u};
+const lay=()=>{
+ const own=[...mine.values()].filter(e=>e.isNew).map(e=>({...e,photo:url(e.id,e.photo),edit:e}));
+ all=[...own.sort((a,b)=>a.id<b.id?1:-1),...base.map(i=>{const e=mine.get(i.id),x={...i,base:true,edit:e};if(!e)return x;if('brand'in e)x.brand=e.brand;if(e.photo){x.photo=url(i.id,e.photo);x.more=[];x.fix=e.fix||''}return x})].sort((x,y)=>needs(x)-needs(y));
+ for(const b of brs)if(!all.some(i=>bo(i)===b))brs.delete(b);
+ $('count').textContent=n(all.length);if(cur)cur=all.find(i=>i.id===cur.id)||null;draw();if(cur)drawItem()};
+const save=async(id,part)=>{const e={...(mine.get(id)||{id}),...part};await Store.put(e);mine.set(id,e);lay()};
+$('eb').onclick=()=>edit(cur);$('bi').oninput=suggest;$('bx').onclick=()=>$('bd').close();
+$('sug').onclick=e=>{const b=e.target.closest('button');if(b)$('bi').value=b.dataset.b};
+$('bf').onsubmit=async e=>{e.preventDefault();const i=ed,t=$('bi').value.trim().replace(/\s+/g,' '),v=all.map(x=>x.brand).find(b=>b&&b.toLowerCase()===t.toLowerCase())||t;
+ if(v===(i.brand||'')){$('bd').close();return}
+ $('bs').disabled=true;say('Saving…');
+ try{await save(i.id,{brand:v});if(ed===i)$('bd').close()}
+ catch(x){if(ed===i)say('The brand was not saved. The phone may be out of space.')}
+ $('bs').disabled=false};
+
+// Adding a photo: choose it, answer the check, then fill in the details (or, for an item already here, just replace its photo).
+let target=null,shot=null,ans={},form=null;
+const drop=()=>{if(shot){URL.revokeObjectURL(shot.u);shot=null}};
+const tell=(id,t)=>{$(id).textContent=t;$(id).hidden=!t};
+const drawAdd=()=>{$('ah').textContent=target?(needs(target)?'Take its photo':'Retake the photo'):'Add an item';$('aw').textContent=target?target.name:'';tell('am','')};
+const QS=[['whole','Whole item in view'],['sharp','Sharp and well lit'],['clean','Smooth and pressed, or shoes spotless']];
+const drawCheck=()=>{
+ $('kq').innerHTML=QS.map(([k,t])=>`<div class="q"><span>${t}</span><span role="group" aria-label="${t}">${[['Yes',true],['No',false]].map(([l,v])=>`<button data-q="${k}" data-v="${v?1:''}" aria-pressed="${ans[k]===v}">${l}</button>`).join('')}</span></div>`).join('');
+ const bad=QS.filter(([k])=>ans[k]===false).length,done=QS.every(([k])=>k in ans);
+ $('kw').hidden=!bad;$('kw').textContent=ans.clean===false?'Iron it or wipe it clean, then take the photo again. If you keep it, it goes on the To fix list.':'Take it again if you can. If you keep it, it goes on the To fix list.';
+ $('keep').disabled=!done;$('keep').textContent=bad?'Keep it and flag it':'Use this photo';$('again').className=bad?'main':'line';$('keep').className=bad?'line':'main'};
+const why=()=>[ans.clean===false&&'Needs pressing or cleaning',ans.whole===false&&'Part of the item is cut off',ans.sharp===false&&'Photo is blurry or dark'].filter(Boolean).join(', ');
+const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+ const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!o)throw 0;return o};
+const picked=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;tell('am','Opening the photo…');
+ try{const blob=await shrink(f);drop();shot={blob,u:URL.createObjectURL(blob)};ans={};tell('am','');tell('km','');$('ki').src=shot.u;drawCheck();location.replace('#check')}
+ catch{tell('am','That photo could not be opened. Try another one.')}};
+$('fc').onchange=$('fg').onchange=picked;$('cam').onclick=()=>$('fc').click();$('gal').onclick=()=>$('fg').click();
+$('kq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q,v=b.dataset.v;ans[q]=!!v;drawCheck();$('kq').querySelector(`[data-q="${q}"][data-v="${v}"]`).focus({preventScroll:true})};
+$('again').onclick=()=>location.replace(target?'#add-'+target.id:'#add');
+$('keep').onclick=async()=>{if(!target){details(null);return}
+ const id=target.id;$('keep').disabled=true;
+ try{await save(id,{photo:shot.blob,fix:why()});back()}
+ catch{$('keep').disabled=false;tell('km','The photo was not saved. The phone may be out of space.')}};
+// The details form, for a new item or one added on this phone.
+let picks=new Set();const pal=()=>{const m=new Map();for(const c of [...base,...all].flatMap(i=>i.colors||[]))if(!m.has(c.name))m.set(c.name,c.hex);return m};
+const drawPal=()=>{$('fk').innerHTML=[...pal()].map(([c,h])=>`<button type="button" data-k="${esc(c)}" aria-pressed="${picks.has(c)}"><i style="background:${esc(h)}"></i>${esc(c)}</button>`).join('')};
+const details=i=>{form=i;$('dh').textContent=i?'Edit details':'What is it?';$('fz').textContent=i?'Save changes':'Save item';
+ $('ft').innerHTML='<option value="">Choose one</option>'+order.map(c=>`<option>${c}</option>`).join('');$('fbl').innerHTML=names().map(b=>`<option value="${esc(b)}">`).join('');
+ for(const[k,f]of[['fn','name'],['ft','category'],['fb','brand'],['fs','size'],['fu','link'],['fo','notes']])$(k).value=i?.[f]||'';
+ picks=new Set((i?.colors||[]).map(c=>c.name));drawPal();tell('fm','');$('ad').showModal()};
+$('fk').onclick=e=>{const b=e.target.closest('button');if(!b)return;flip(picks,b.dataset.k);b.setAttribute('aria-pressed',picks.has(b.dataset.k))};
+$('fx').onclick=()=>$('ad').close();
+$('af').onsubmit=async e=>{e.preventDefault();const t=k=>$(k).value.trim().replace(/\s+/g,' '),h=pal(),v=t('fb');
+ if(!t('fn')){tell('fm','Give the item a name.');return}
+ if(t('fu')&&!/^https:\/\//.test(t('fu'))){tell('fm','The shop link must start with https://');return}
+ const id=form?.id||'p'+Date.now(),d=new Date(),part={name:t('fn'),category:$('ft').value,brand:names().find(b=>b.toLowerCase()===v.toLowerCase())||v,colors:[...picks].map(c=>({name:c,hex:h.get(c)})),size:t('fs'),link:t('fu'),notes:t('fo')};
+ $('fz').disabled=true;
+ try{await save(id,form?part:{...part,isNew:true,photo:shot.blob,fix:why(),added:[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')});$('ad').close();if(!form){clear();draw();top0=0;location.replace('#item-'+id)}}
+ catch{tell('fm','The item was not saved. The phone may be out of space.')}
+ $('fz').disabled=false};
+$('retake').onclick=()=>go('add-'+cur.id);$('editme').onclick=()=>details(cur);
+$('undo').onclick=async()=>{if(!confirm('Go back to the earlier photo? The new one is deleted.'))return;const{photo,fix,...e}=mine.get(cur.id);await Store.put(e);mine.set(cur.id,e);lay()};
+$('del').onclick=async()=>{const i=cur;if(!confirm(`Delete “${i.name}” from your closet? This can't be undone.`))return;await Store.del(i.id);mine.delete(i.id);back();lay()};
+Promise.all([fetch('items.json').then(r=>{if(!r.ok)throw 0;return r.json()}),Store.all()]).then(([a,m])=>{base=a.reverse();mine=new Map(m.map(e=>[e.id,e]));lay();route()}).catch(()=>{$('count').textContent='Your closet did not load. Close the app and open it again.'});
+}</script>
+</body></html>
