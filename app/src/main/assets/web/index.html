@@ -256,10 +256,14 @@ const drawCheck=()=>{
 const why=()=>[ans.clean===false&&'Needs pressing or cleaning',ans.whole===false&&'Part of the item is cut off',ans.sharp===false&&'Photo is blurry or dark'].filter(Boolean).join(', ');
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
  const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!o)throw 0;return o};
-const picked=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;tell('am','Opening the photo…');
+const take=async f=>{tell('am','Opening the photo…');
  try{const blob=await shrink(f);drop();shot={blob,u:URL.createObjectURL(blob)};ans={};tell('am','');tell('km','');$('ki').src=shot.u;drawCheck();location.replace('#check')}
  catch{tell('am','That photo could not be opened. Try another one.')}};
-$('fc').onchange=$('fg').onchange=picked;$('cam').onclick=()=>$('fc').click();$('gal').onclick=()=>$('fg').click();
+const picked=e=>{const f=e.target.files[0];e.target.value='';if(f)take(f)};
+$('fc').onchange=$('fg').onchange=picked;
+// Android may close the app while the camera is open. It then reopens on this screen, and MainActivity hands the photo over here.
+window.appPhoto=async u=>{await ready;if(view!=='add'){go('add');await new Promise(r=>setTimeout(r,100))}try{const x=await fetch(u);if(!x.ok)throw 0;await take(await x.blob())}catch{tell('am','That photo could not be opened. Try another one.')}};
+$('cam').onclick=()=>$('fc').click();$('gal').onclick=()=>$('fg').click();
 $('kq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q,v=b.dataset.v;ans[q]=!!v;drawCheck();$('kq').querySelector(`[data-q="${q}"][data-v="${v}"]`).focus({preventScroll:true})};
 $('again').onclick=()=>location.replace(target?'#add-'+target.id:'#add');
 $('keep').onclick=async()=>{if(!target){details(null);return}
@@ -286,6 +290,6 @@ $('af').onsubmit=async e=>{e.preventDefault();const t=k=>$(k).value.trim().repla
 $('retake').onclick=()=>go('add-'+cur.id);$('editme').onclick=()=>details(cur);
 $('undo').onclick=async()=>{if(!confirm('Go back to the earlier photo? The new one is deleted.'))return;const{photo,fix,...e}=mine.get(cur.id);await Store.put(e);mine.set(cur.id,e);lay()};
 $('del').onclick=async()=>{const i=cur;if(!confirm(`Delete “${i.name}” from your closet? This can't be undone.`))return;await Store.del(i.id);mine.delete(i.id);back();lay()};
-Promise.all([fetch('items.json').then(r=>{if(!r.ok)throw 0;return r.json()}),Store.all()]).then(([a,m])=>{base=a.reverse();mine=new Map(m.map(e=>[e.id,e]));lay();route()}).catch(()=>{$('count').textContent='Your closet did not load. Close the app and open it again.'});
+const ready=Promise.all([fetch('items.json').then(r=>{if(!r.ok)throw 0;return r.json()}),Store.all()]).then(([a,m])=>{base=a.reverse();mine=new Map(m.map(e=>[e.id,e]));lay();route()}).catch(()=>{$('count').textContent='Your closet did not load. Close the app and open it again.'});
 }</script>
 </body></html>

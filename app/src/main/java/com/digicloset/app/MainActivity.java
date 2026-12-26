@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private View top, bottom;
     private ValueCallback<Uri[]> waiting;
     private Uri camera;
+    private Uri handed; // a photo that arrived after Android had closed and reopened the app
 
     @Override
     protected void onCreate(Bundle state) {
@@ -74,6 +75,7 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.setWebViewClient(new Files());
         web.setWebChromeClient(new Picker());
+        if (state != null) camera = state.getParcelable("camera");
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
@@ -106,6 +108,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
+        out.putParcelable("camera", camera);
     }
 
     @Override
@@ -127,12 +130,20 @@ public class MainActivity extends Activity {
             String path = u.getPath() == null ? "" : u.getPath();
             String type = TYPES.get(path.substring(path.lastIndexOf('.') + 1));
             try {
+                if (path.equals("/handed.jpg") && handed != null) {
+                    return new WebResourceResponse("image/jpeg", null, getContentResolver().openInputStream(handed));
+                }
                 if (type == null) throw new IOException(path);
                 String charset = type.startsWith("text/") || type.endsWith("json") ? "utf-8" : null;
                 return new WebResourceResponse(type, charset, getAssets().open("web" + path));
-            } catch (IOException e) {
+            } catch (IOException | SecurityException e) {
                 return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
             }
+        }
+
+        @Override
+        public void onPageFinished(WebView v, String url) {
+            if (handed != null) v.evaluateJavascript("appPhoto('/handed.jpg')", null);
         }
 
         @Override
@@ -176,7 +187,9 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int code, int result, Intent data) {
         if (code != PICK) return;
         Uri got = camera != null ? camera : data == null ? null : data.getData();
-        answer(result == RESULT_OK && got != null ? new Uri[]{got} : null);
+        boolean ok = result == RESULT_OK && got != null;
+        if (waiting == null && ok) handed = got; // onPageFinished passes it on
+        answer(ok ? new Uri[]{got} : null);
     }
 
     private void answer(Uri[] uris) {

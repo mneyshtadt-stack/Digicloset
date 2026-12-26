@@ -25,7 +25,9 @@ await p.goto(U+'#item-028');await p.reload();await p.waitForSelector('#undo:visi
 await p.goto(U+'#closet');await p.reload();await p.click('#grid .pic >> nth=0');await p.click('#editme');await p.fill('#fn','Renamed');await p.click('#fz');await p.waitForSelector('#dn:has-text("Renamed")');ok(true,'edit details');
 await p.click('#del');await p.waitForTimeout(600);ok(parseInt(await cnt())===n0&&await p.isVisible('#closet'),'delete');
 await p.click('#openf');ok(await p.evaluate(()=>appBack())&&!await p.$('dialog[open]'),'Back closes a sheet');ok(await p.evaluate(()=>appBack())===false,'Back on the closet leaves the app');
-await p.goto(U+'#check');await p.waitForTimeout(300);ok(await p.isVisible('#closet'),'check without a photo goes to the closet');
+await p.goto(U+'#add-028');await p.reload();await p.evaluate(()=>appPhoto('photos/017-grey.jpg'));await p.waitForSelector('#check:not([hidden])');ok(true,'a photo handed over after a restart reaches the check');
+await p.goto(U+'#add');await p.reload();await p.evaluate(()=>appPhoto('photos/017-grey.jpg'));await p.waitForSelector('#check:not([hidden])');for(const q of['whole','sharp','clean'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('#keep');ok(await p.isVisible('#fn'),'and a new item can be filled in from it');
+await p.goto(U+'#check');await p.reload();await p.waitForTimeout(300);ok(await p.isVisible('#closet'),'check without a photo goes to the closet');
 for(const v of['closet','item-005','add','to-fix']){await p.goto(U+'#'+v);await p.waitForTimeout(150);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no sideways scroll on '+v)}
 await p.emulateMedia({colorScheme:'dark'});await p.goto(U+'#add');await p.waitForTimeout(200);await S('dark');
 await b.close();process.exit(process.exitCode)})().catch(e=>{console.log(e);process.exit(1)});
