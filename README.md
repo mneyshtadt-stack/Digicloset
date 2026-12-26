@@ -9,8 +9,8 @@ The clothes, photos and brands here are made-up samples.
 ## What it does
 
 - **Closet:** a photo grid with search, categories, and brand and color filters.
-- **Add:** take a photo or pick one from the gallery, answer three questions about it (whole item in view, sharp, pressed or spotless), then fill in the details.
-- **To fix:** items that need pressing, a photo or a brand.
+- **Add:** take a photo or pick one from the gallery, answer two questions about it (whole item in view, sharp), then fill in the details.
+- **To fix:** items that need a photo, a better photo or a brand.
 - Light and dark mode. What you add stays on the phone and is left out of cloud backup.
 
 ## Use it with your own clothes

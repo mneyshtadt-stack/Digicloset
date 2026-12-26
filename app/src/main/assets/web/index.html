@@ -109,7 +109,7 @@ dialog{margin:auto;border-radius:12px}
 <section id="add" aria-labelledby="ah" hidden>
 <div class="top2"><h2 id="ah" tabindex="-1">Add an item</h2><button id="ac" class="txt">Cancel</button></div><p id="aw"></p>
 <div id="frame"><svg aria-hidden="true" viewBox="0 0 390 390" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 56V20h36M334 20h36v36M370 334v36h-36M56 370H20v-36"/><path stroke-width="3" stroke-dasharray="9 8" d="M150 95 80 130l20 78 40-12v112h110V196l40 12 20-78-70-35c-14 30-76 30-90 0z"/></svg></div>
-<ul><li>Pressed and laid flat, sleeves out</li><li>The whole item inside the corners</li><li>Shoes wiped clean, one shoe from the side</li></ul>
+<ul><li>Laid flat, sleeves out</li><li>The whole item inside the corners</li><li>One shoe, from the side</li></ul>
 <p id="am" role="alert" hidden></p>
 <div class="two"><button id="gal" class="line">From gallery</button><button id="cam" class="main">Take the photo</button></div>
 <input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden>
@@ -165,14 +165,14 @@ function draw(){
  drawFix();
 }
 function drawFix(){
- const g=[['Press and retake','Iron these, lay them flat with the sleeves out, then open the item to take a new photo.',all.filter(i=>i.fix&&!needs(i)),i=>i.fix],['No photo yet','These came from your orders. Open each one to take its photo.',all.filter(needs),i=>i.brand],['No brand yet','Open the item to type in its brand.',all.filter(i=>!i.brand),i=>i.category]].filter(x=>x[2].length);
+ const g=[['Retake the photo','Open the item to take a new photo.',all.filter(i=>i.fix&&!needs(i)),i=>i.fix],['No photo yet','These came from your orders. Open each one to take its photo.',all.filter(needs),i=>i.brand],['No brand yet','Open the item to type in its brand.',all.filter(i=>!i.brand),i=>i.category]].filter(x=>x[2].length);
  $('fix').innerHTML='<h2>To fix</h2>'+(g.length?'':'<p>Nothing to fix. Every item has a clean photo and a brand.</p>')+g.map(([t,p,l,why])=>`<h3>${t}</h3><p>${p}</p>${l.map(i=>`<button class="row" data-i="${esc(i.id)}">${pic(i)}<span><b>${nice(i.name)}</b><small>${esc(why(i))}</small></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}`).join('');
 }
 function drawItem(){
  const i=cur,ps=[i.photo,...(i.more||[])];
  $('di').src=i.photo;$('di').alt=i.name;$('dn').innerHTML=nice(i.name);showBrand();
  $('th').hidden=ps.length<2;$('th').innerHTML=ps.map((p,j)=>`<button aria-pressed="${!j}" aria-label="Photo ${j+1}" data-p="${esc(p)}"><img src="${esc(p)}" alt=""></button>`).join('');
- $('flag').hidden=!(i.fix||needs(i));$('flag').textContent=needs(i)?'No photo yet.':i.fix+'. Clean or press it, then take a new photo.';
+ $('flag').hidden=!(i.fix||needs(i));$('flag').textContent=needs(i)?'No photo yet.':i.fix+'. Take a new photo.';
  $('retake').textContent=needs(i)?'Take its photo':'Retake the photo';$('undo').hidden=!(i.base&&i.edit?.photo);$('del').hidden=$('editme').hidden=!!i.base;
  $('dl').innerHTML=[['Size',i.size],['Color',(i.colors||[]).map(c=>c.name).join(', ')],['Category',i.category],['Model',i.model],['Style code',i.code],['Colorway',i.colorway],['Pattern',i.pattern],['Material',i.material],['Season',i.season],['Notes',i.notes],['Bought',i.bought],['Released',i.released],['Retail price',i.retail],['Added',i.added]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('');
  const ok=/^https:\/\//.test(i.link||'');$('shop').hidden=!ok;if(ok){$('shop').href=i.link;$('shop').textContent='See it on '+new URL(i.link).hostname.replace('www.','')}
@@ -229,7 +229,7 @@ const edit=i=>{ed=i;$('bi').value=i.brand||'';$('bw').textContent=i.name;say('')
 const urls=new Map(),url=(id,blob)=>{const o=urls.get(id);if(o?.blob===blob)return o.u;if(o)URL.revokeObjectURL(o.u);const u=URL.createObjectURL(blob);urls.set(id,{blob,u});return u};
 const lay=()=>{
  const own=[...mine.values()].filter(e=>e.isNew).map(e=>({...e,photo:url(e.id,e.photo),edit:e}));
- all=[...own.sort((a,b)=>a.id<b.id?1:-1),...base.map(i=>{const e=mine.get(i.id),x={...i,base:true,edit:e};if(!e)return x;if('brand'in e)x.brand=e.brand;if(e.photo){x.photo=url(i.id,e.photo);x.more=[];x.fix=e.fix||''}return x})].sort((x,y)=>needs(x)-needs(y));
+ all=[...own.sort((a,b)=>a.id<b.id?1:-1),...base.map(i=>{const e=mine.get(i.id),x={...i,fix:'',base:true,edit:e};if(!e)return x;if('brand'in e)x.brand=e.brand;if(e.photo){x.photo=url(i.id,e.photo);x.more=[];x.fix=e.fix||''}return x})].sort((x,y)=>needs(x)-needs(y));
  for(const b of brs)if(!all.some(i=>bo(i)===b))brs.delete(b);
  $('count').textContent=n(all.length);if(cur)cur=all.find(i=>i.id===cur.id)||null;draw();if(cur)drawItem()};
 const save=async(id,part)=>{const e={...(mine.get(id)||{id}),...part};await Store.put(e);mine.set(id,e);lay()};
@@ -247,13 +247,13 @@ let target=null,shot=null,ans={},form=null;
 const drop=()=>{if(shot){URL.revokeObjectURL(shot.u);shot=null}};
 const tell=(id,t)=>{$(id).textContent=t;$(id).hidden=!t};
 const drawAdd=()=>{$('ah').textContent=target?(needs(target)?'Take its photo':'Retake the photo'):'Add an item';$('aw').textContent=target?target.name:'';tell('am','')};
-const QS=[['whole','Whole item in view'],['sharp','Sharp and well lit'],['clean','Smooth and pressed, or shoes spotless']];
+const QS=[['whole','Whole item in view'],['sharp','Sharp and well lit']];
 const drawCheck=()=>{
  $('kq').innerHTML=QS.map(([k,t])=>`<div class="q"><span>${t}</span><span role="group" aria-label="${t}">${[['Yes',true],['No',false]].map(([l,v])=>`<button data-q="${k}" data-v="${v?1:''}" aria-pressed="${ans[k]===v}">${l}</button>`).join('')}</span></div>`).join('');
  const bad=QS.filter(([k])=>ans[k]===false).length,done=QS.every(([k])=>k in ans);
- $('kw').hidden=!bad;$('kw').textContent=ans.clean===false?'Iron it or wipe it clean, then take the photo again. If you keep it, it goes on the To fix list.':'Take it again if you can. If you keep it, it goes on the To fix list.';
+ $('kw').hidden=!bad;$('kw').textContent='Take it again if you can. If you keep it, it goes on the To fix list.';
  $('keep').disabled=!done;$('keep').textContent=bad?'Keep it and flag it':'Use this photo';$('again').className=bad?'main':'line';$('keep').className=bad?'line':'main'};
-const why=()=>[ans.clean===false&&'Needs pressing or cleaning',ans.whole===false&&'Part of the item is cut off',ans.sharp===false&&'Photo is blurry or dark'].filter(Boolean).join(', ');
+const why=()=>[ans.whole===false&&'Part of the item is cut off',ans.sharp===false&&'Photo is blurry or dark'].filter(Boolean).join(', ');
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
  const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!o)throw 0;return o};
 const take=async f=>{tell('am','Opening the photo…');

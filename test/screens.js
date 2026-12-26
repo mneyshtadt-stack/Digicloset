@@ -11,13 +11,13 @@ await p.goto(U);await p.waitForSelector('#grid img');const n0=parseInt(await cnt
 ok(n0===JSON.parse(fs.readFileSync(R+'/items.json')).length,'all built-in items show: '+n0);
 await p.click('#n3');await p.waitForSelector('#add:not([hidden])');await S('add');
 await p.setInputFiles('#fg',R+'/photos/007-grey.jpg');await p.waitForSelector('#check:not([hidden])');ok(await p.isDisabled('#keep'),'must answer the check first');
-for(const q of['whole','sharp'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('[data-q=clean][data-v=""]');await S('check');
+await p.click('[data-q=whole][data-v="1"]');await p.click('[data-q=sharp][data-v=""]');await S('check');
 await p.click('#keep');await p.fill('#fn','Test shirt');await p.selectOption('#ft','Shirts');await p.fill('#fb','gant');await p.click('#fk [data-k=White]');await S('form');await p.click('#fz');
 await p.waitForSelector('#item:not([hidden])');ok(await p.textContent('#dn')==='Test shirt'&&parseInt(await cnt())===n0+1,'new item saved');await S('item');
 await p.reload();await p.waitForSelector('#item:not([hidden])');ok(await p.$eval('#di',i=>i.decode().then(()=>i.naturalWidth>0)),'new item and photo survive a restart');
-await p.click('#n2');ok((await p.textContent('#fix')).includes('Test shirt'),'flagged item is on To fix');await S('fix');
+await p.click('#n2');ok((await p.textContent('#fix')).includes('Test shirt'),'flagged item is on To fix');ok(!/crease|fold|press|bunched/i.test(await p.textContent('#fix')),'creases are not flagged');await S('fix');
 await p.click('#fix [data-i="028"]');await p.click('#retake');await p.setInputFiles('#fg',R+'/photos/011-grey.jpg');await p.waitForSelector('#check:not([hidden])');
-for(const q of['whole','sharp','clean'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('#keep');await p.waitForSelector('#item:not([hidden])');
+for(const q of['whole','sharp'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('#keep');await p.waitForSelector('#item:not([hidden])');
 ok(await p.isHidden('#flag')&&(await p.getAttribute('#di','src')).startsWith('blob'),'missing photo filled in');
 await p.evaluate(()=>appBack());await p.waitForTimeout(500);ok(await p.isVisible('#fix'),'Back returns to To fix');ok(!(await p.textContent('#fix')).includes('charcoal'),'it left the To fix list');
 await p.click('#fix [data-i="014"]');await p.click('#eb');await p.fill('#bi','Gant');await p.click('#bs');await p.waitForSelector('#bd:not([open])',{state:'attached'});await p.reload();await p.waitForSelector('#dn:has-text("Black zip")');ok(await p.textContent('#br')==='Gant'||await p.textContent('#br')==='gant','brand edit survives a restart');
@@ -26,7 +26,7 @@ await p.goto(U+'#closet');await p.reload();await p.click('#grid .pic >> nth=0');
 await p.click('#del');await p.waitForTimeout(600);ok(parseInt(await cnt())===n0&&await p.isVisible('#closet'),'delete');
 await p.click('#openf');ok(await p.evaluate(()=>appBack())&&!await p.$('dialog[open]'),'Back closes a sheet');ok(await p.evaluate(()=>appBack())===false,'Back on the closet leaves the app');
 await p.goto(U+'#add-028');await p.reload();await p.evaluate(()=>appPhoto('photos/017-grey.jpg'));await p.waitForSelector('#check:not([hidden])');ok(true,'a photo handed over after a restart reaches the check');
-await p.goto(U+'#add');await p.reload();await p.evaluate(()=>appPhoto('photos/017-grey.jpg'));await p.waitForSelector('#check:not([hidden])');for(const q of['whole','sharp','clean'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('#keep');ok(await p.isVisible('#fn'),'and a new item can be filled in from it');
+await p.goto(U+'#add');await p.reload();await p.evaluate(()=>appPhoto('photos/017-grey.jpg'));await p.waitForSelector('#check:not([hidden])');for(const q of['whole','sharp'])await p.click(`[data-q=${q}][data-v="1"]`);await p.click('#keep');ok(await p.isVisible('#fn'),'and a new item can be filled in from it');
 await p.goto(U+'#check');await p.reload();await p.waitForTimeout(300);ok(await p.isVisible('#closet'),'check without a photo goes to the closet');
 for(const v of['closet','item-005','add','to-fix']){await p.goto(U+'#'+v);await p.waitForTimeout(150);ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no sideways scroll on '+v)}
 await p.emulateMedia({colorScheme:'dark'});await p.goto(U+'#add');await p.waitForTimeout(200);await S('dark');
