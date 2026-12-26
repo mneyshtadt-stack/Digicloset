@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> waiting;
     private Uri camera;
     private Uri handed; // a photo that arrived after Android had closed and reopened the app
+    private boolean passedOn;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -143,7 +144,10 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView v, String url) {
-            if (handed != null) v.evaluateJavascript("appPhoto('/handed.jpg')", null);
+            // This also runs when the page only changes screens, so pass the photo on once.
+            if (handed == null || passedOn) return;
+            passedOn = true;
+            v.evaluateJavascript("appPhoto('/handed.jpg')", null);
         }
 
         @Override
