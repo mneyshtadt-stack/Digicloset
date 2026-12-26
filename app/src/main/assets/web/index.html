@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>DigiCloset</title>
+<title>Digicloset</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
@@ -11,7 +11,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Karla,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{margin:0;font-family:Rokkitt,Rockwell,serif;line-height:1.1;text-wrap:balance}
-h1{font-size:40px}h2{font-size:30px}h3{font-size:24px}p{margin:0}
+h1{font-size:40px;display:flex;align-items:center;gap:10px}h1 svg{height:.95em;flex:none}h2{font-size:30px}h3{font-size:24px}p{margin:0}
 button,input{font:inherit;color:inherit}::placeholder{color:var(--soft);opacity:1}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* header */
@@ -87,7 +87,7 @@ nav{position:static;display:flex;gap:8px;background:none;border:0;grid-column:4;
 dialog{margin:auto;border-radius:12px}
 }
 </style></head><body>
-<header><h1>My closet</h1><span id="count" role="status">Loading…</span>
+<header><h1><svg aria-hidden="true" viewBox="9 10 86 78"><g transform="translate(-1 5)"><path d="M50 40V35.500c0-3.400 2-5 4.600-6.800c2.900-2 4.400-4.400 4.400-7.400a9 9 0 0 0-18 0M56 44.300L50 40L17.500 63.600c-4.600 3.400-2.200 10.400 3.500 10.400H53" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#e3ae64" d="M61 46.5h10v10h-10zM72.5 55h10v10h-10zM59.5 69h10v10h-10zM72.5 69h10v10h-10zM77 42.5h6v6h-6zM87 50.5h6v6h-6zM87 69h6v6h-6z"/></g></svg>Digicloset</h1><span id="count" role="status">Loading…</span>
 <label class="find"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input id="q" type="search" placeholder="Search, such as navy polo" aria-label="Search your closet"></label>
 <nav aria-label="Main"><a href="#closet" id="n1"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V7a2 2 0 1 1 2-2M12 8 3 16v2h18v-2z"/></svg>Closet</a><a href="#add" id="n3"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>Add</a><a href="#to-fix" id="n2"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18v-3c0-4-3-7-7-7H8M3 18c0-5 3-7 7-7h4"/></svg>To fix</a></nav></header>
 <div class="stitch"></div>

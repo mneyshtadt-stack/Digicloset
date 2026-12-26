@@ -1,4 +1,4 @@
-# DigiCloset
+# Digicloset
 
 A digital closet for Android: every clothing item and pair of shoes with its photo, brand and colors. It works offline and has no internet permission.
 

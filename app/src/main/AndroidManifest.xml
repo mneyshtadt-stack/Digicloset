@@ -2,8 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- No permissions: the app has no internet access, and photos come from the phone's own camera and gallery apps. -->
     <application
-        android:label="DigiCloset"
+        android:label="Digicloset"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/App"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/backup"
