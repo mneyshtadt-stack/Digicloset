@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>// A code scanned from another device: out of the address bar before anything else, kept only in memory.
+function takeShare(){const h=location.hash;if(h.startsWith('#share=')){window.shareCode=h.slice(7);history.replaceState(null,'',location.pathname)}}takeShare()</script>
+<title>Digicloset</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#274b7a"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1><svg aria-hidden="true" viewBox="9 10 86 78"><g transform="translate(-1 5)"><path d="M50 40V35.500c0-3.400 2-5 4.600-6.800c2.900-2 4.400-4.400 4.400-7.400a9 9 0 0 0-18 0M56 44.300L50 40L17.500 63.600c-4.600 3.400-2.200 10.400 3.500 10.400H53" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#e3ae64" d="M61 46.5h10v10h-10zM72.5 55h10v10h-10zM59.5 69h10v10h-10zM72.5 69h10v10h-10zM77 42.5h6v6h-6zM87 50.5h6v6h-6zM87 69h6v6h-6z"/></g></svg>Digicloset</h1></header><div class="stitch"></div>
+<main>
+<form id="f" hidden><h2>This closet is locked</h2>
+<label>Password<input id="p" type="password" autocomplete="current-password" required></label>
+<label class="tick"><input id="k" type="checkbox">Keep it open on this device</label>
+<button id="b">Open closet</button></form>
+<p id="m" role="status">Loading…</p></main>
+<script src="crypto.js"></script><script src="sync.js"></script><script src="lock.js"></script></body></html>

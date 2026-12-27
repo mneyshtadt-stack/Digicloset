@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a password, Digicloset</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1><svg aria-hidden="true" viewBox="9 10 86 78"><g transform="translate(-1 5)"><path d="M50 40V35.500c0-3.400 2-5 4.600-6.800c2.900-2 4.400-4.400 4.400-7.400a9 9 0 0 0-18 0M56 44.300L50 40L17.500 63.600c-4.600 3.400-2.200 10.400 3.500 10.400H53" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#e3ae64" d="M61 46.5h10v10h-10zM72.5 55h10v10h-10zM59.5 69h10v10h-10zM72.5 69h10v10h-10zM77 42.5h6v6h-6zM87 50.5h6v6h-6zM87 69h6v6h-6z"/></g></svg>Digicloset</h1></header><div class="stitch"></div>
+<main>
+<form id="f"><h2>Choose your closet password</h2>
+<p>It stays on this device and is never sent anywhere. The locked closet is public, so a short password could be guessed. Save it in your password manager: it can't be recovered. If you are replacing a password, items you added on the page itself stay under the old one.</p>
+<button type="button" id="g" class="line">Suggest a strong password</button>
+<label>Password, at least 16 characters<input id="p" type="password" autocomplete="new-password" minlength="16" required></label>
+<label>Type it again<input id="r" type="password" autocomplete="new-password" required></label>
+<label class="tick"><input id="s" type="checkbox">Show password</label>
+<button id="b">Make my closet code</button><p id="m" role="status"></p></form>
+<section id="done" hidden><h2>Your closet code is ready</h2>
+<p>Copy this code and paste it in the project chat. It is safe to share: it doesn't contain your password, and it opens nothing without it.</p>
+<textarea id="c" rows="9" readonly aria-label="Closet code"></textarea><button id="y">Copy code</button><p id="n" role="status"></p></section></main>
+<script src="crypto.js"></script><script src="setup.js"></script></body></html>
